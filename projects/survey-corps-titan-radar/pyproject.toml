@@ -1,0 +1,13 @@
+[tool.poetry]
+name = "titan-radar"
+version = "0.1.0"
+description = "Titan detector training on NN's from scratch"
+authors = ["Joshvdk"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
