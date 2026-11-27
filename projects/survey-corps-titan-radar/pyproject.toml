@@ -6,7 +6,8 @@ authors = ["Joshvdk"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "^3.11"
+python = ">=3.12"
+numpy = "^2.5.4"
 
 [build-system]
 requires = ["poetry-core"]

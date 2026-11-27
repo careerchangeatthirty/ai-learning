@@ -1,0 +1,32 @@
+import numpy as np
+
+
+# Normal titan stats height is in range [3,13] mu= 8 std 2.5 speed [4,16] mu = 10, std 3
+# Abnormal titan stats height[16,30] speed [15,30]
+
+
+def create_titan_set(mu_h, std_h, mu_sp, std_sp, type):
+    rng = np.random.default_rng()
+    x_h = rng.normal(mu_h, std_h, size=(1000, 1))
+    x_sp = rng.normal(mu_sp, std_sp, size=(1000, 1))
+    merge_x = np.concatenate((x_h, x_sp), axis=1)
+    if type == "normal":
+        labels = np.zeros((1000, 1))
+    else:
+        labels = np.ones((1000, 1))
+    return merge_x, labels
+
+def forward_pass(e)
+if __name__ == "__main__":
+    mu_normal_h, std_normal_h = 8, 2.5
+    mu_normal_sp, std_normal_sp = 10, 3
+    x_normal, y_normal = create_titan_set(mu_normal_h, std_normal_h, mu_normal_sp, std_normal_sp, "normal")
+    mu_abnormal_h, std_abnormal_h = 12, 3
+    mu_abnormal_sp, std_abnormal_sp = 25, 5
+    x_abnormal, y_abnormal = create_titan_set(mu_abnormal_h, std_abnormal_h, mu_abnormal_sp, std_abnormal_sp,
+                                              "abnormal")
+    x_full_set = np.concatenate((x_normal, x_abnormal), axis=0)
+    y_full_set = np.concatenate((y_normal, y_abnormal), axis=0)
+
+
+
