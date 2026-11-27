@@ -16,7 +16,14 @@ def create_titan_set(mu_h, std_h, mu_sp, std_sp, type):
         labels = np.ones((1000, 1))
     return merge_x, labels
 
-def forward_pass(e)
+def permutate(x,y):
+    p = np.random.permutation(len(x))
+    return x[p],y[p]
+
+def forward_pass(batch_size,input,labels,outputs):
+    dimensie = input.shape[1]
+    W = np.random.randn(dimensie,outputs)
+    return 0
 if __name__ == "__main__":
     mu_normal_h, std_normal_h = 8, 2.5
     mu_normal_sp, std_normal_sp = 10, 3
@@ -27,6 +34,8 @@ if __name__ == "__main__":
                                               "abnormal")
     x_full_set = np.concatenate((x_normal, x_abnormal), axis=0)
     y_full_set = np.concatenate((y_normal, y_abnormal), axis=0)
+    x_full_set, y_full_set = permutate(x_full_set, y_full_set) #permuteren zodat de 0;n en 1'n labels door elkaar zijn als ik dan split voor train en validation set dat alles door elkaar is en niet enkel 0'n in train set zitten en 1tjes in validation set
+
 
 
 
