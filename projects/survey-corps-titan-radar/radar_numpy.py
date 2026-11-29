@@ -1,5 +1,5 @@
 import numpy as np
-
+import tensorflow as tf
 
 # Normal titan stats height is in range [3,13] mu= 8 std 2.5 speed [4,16] mu = 10, std 3
 # Abnormal titan stats height[16,30] speed [15,30]
@@ -23,7 +23,12 @@ def permutate(x,y):
 def forward_pass(batch_size,input,labels,outputs):
     dimensie = input.shape[1]
     W = np.random.randn(dimensie,outputs)
+    B = np.random.randn(1,)
     return 0
+
+
+def calc_MSE(y_true,y_pred):
+    return np.sum((y_true-y_pred)**2)/len(y_true)
 if __name__ == "__main__":
     mu_normal_h, std_normal_h = 8, 2.5
     mu_normal_sp, std_normal_sp = 10, 3

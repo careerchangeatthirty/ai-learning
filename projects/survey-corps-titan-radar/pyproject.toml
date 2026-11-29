@@ -8,6 +8,7 @@ readme = "README.md"
 [tool.poetry.dependencies]
 python = ">=3.12"
 numpy = "^2.5.4"
+tensorflow = "^2.21.0"
 
 [build-system]
 requires = ["poetry-core"]
