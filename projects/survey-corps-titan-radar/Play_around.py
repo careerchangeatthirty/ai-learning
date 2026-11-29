@@ -3,11 +3,5 @@ import tensorflow as tf
 
 
 if __name__=="__main__":
-    x = 2
-    with tf.GradientTape() as tape:
-        tape.watch(x)
-        y = x*x
-    print(y)
-    print(f"\n {x}")
-    gradient = tape.gradient(y, x)
-    print(gradient)
+    for i in range(0,1000,32):
+        print(i)

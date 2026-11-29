@@ -20,15 +20,23 @@ def permutate(x,y):
     p = np.random.permutation(len(x))
     return x[p],y[p]
 
-def forward_pass(batch_size,input,labels,outputs):
+def forward_pass(input,labels,neurons):
     dimensie = input.shape[1]
-    W = np.random.randn(dimensie,outputs)
-    B = np.random.randn(1,)
-    return 0
+    W = np.random.randn(dimensie,neurons)
+    B = np.random.randn(neurons,)
+    x1 = input @ W
+    x2 = x1 + B
+    loss = calc_MSE(labels,x2)
+    return loss
+
+def backward_pass(W,B,loss):
+
+
 
 
 def calc_MSE(y_true,y_pred):
     return np.sum((y_true-y_pred)**2)/len(y_true)
+
 if __name__ == "__main__":
     mu_normal_h, std_normal_h = 8, 2.5
     mu_normal_sp, std_normal_sp = 10, 3
@@ -40,6 +48,12 @@ if __name__ == "__main__":
     x_full_set = np.concatenate((x_normal, x_abnormal), axis=0)
     y_full_set = np.concatenate((y_normal, y_abnormal), axis=0)
     x_full_set, y_full_set = permutate(x_full_set, y_full_set) #permuteren zodat de 0;n en 1'n labels door elkaar zijn als ik dan split voor train en validation set dat alles door elkaar is en niet enkel 0'n in train set zitten en 1tjes in validation set
+
+    batch_size = 32
+    neurons = 1
+    for i in range(0,len(x_full_set),batch_size):
+        forward_pass(x_full_set[i:i+batch_size],y_full_set[i:i+batch_size],1)
+
 
 
 
