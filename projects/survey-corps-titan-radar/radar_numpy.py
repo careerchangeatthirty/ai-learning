@@ -20,16 +20,24 @@ def permutate(x,y):
     p = np.random.permutation(len(x))
     return x[p],y[p]
 
-def forward_pass(input,labels,neurons):
-    dimensie = input.shape[1]
-    W = np.random.randn(dimensie,neurons)
-    B = np.random.randn(neurons,)
+def forward_pass(W,B,input,labels,neurons):
+
     x1 = input @ W
     x2 = x1 + B
     loss = calc_MSE(labels,x2)
     return loss
 
-def backward_pass(W,B,loss):
+def backward_pass(W,B,loss,lr=0.1,input,y_true,y_pred):
+    dx1_dw = input
+    dx2_dx1 = 1
+    dloss_dx2 = -(2/len(input))*(y_true-y_pred)
+    dx2_dB = 1 # X1 + B x1 is constant als we naar B afleiden dus word 1
+    Gradient_W = dx1_dw * dx2_dx1 * dloss_dx2
+    Gradient_B = dloss_dx2 * dx2_dB
+    W_new = W - lr * Gradient_W
+    B_new = B - lr * Gradient_B
+
+    return W_new,B_new
 
 
 
@@ -51,8 +59,12 @@ if __name__ == "__main__":
 
     batch_size = 32
     neurons = 1
-    for i in range(0,len(x_full_set),batch_size):
-        forward_pass(x_full_set[i:i+batch_size],y_full_set[i:i+batch_size],1)
+    W = np.random.randn(x_full_set.shape[1], neurons)
+    B = np.random.randn((neurons,))
+    epochs = 10
+    for i in epochs:
+        for i in range(0,len(x_full_set),batch_size):
+            forward_pass(x_full_set[i:i+batch_size],y_full_set[i:i+batch_size],1)
 
 
 
