@@ -21,21 +21,20 @@ def permutate(x,y):
     return x[p],y[p]
 
 def forward_pass(W,B,input,labels,neurons):
-
-    x1 = input @ W
+    x1 = input @ W #(batch_size,2)*(2,neurons) == (batch_size,neurons) shape van x2 (ypred)
     x2 = x1 + B
     loss = calc_MSE(labels,x2)
-    return loss
+    return x2,loss
 
-def backward_pass(W,B,loss,lr=0.1,input,y_true,y_pred):
-    dx1_dw = input
+def backward_pass(W,B,loss,input,y_true,y_pred,lr=0.1):
+    dx1_dw = input # shape (batch_size,2)
     dx2_dx1 = 1
-    dloss_dx2 = -(2/len(input))*(y_true-y_pred)
+    dloss_dx2 = -(2/len(input))*(y_true-y_pred) # shape (batchsize,1)
     dx2_dB = 1 # X1 + B x1 is constant als we naar B afleiden dus word 1
-    Gradient_W = dx1_dw * dx2_dx1 * dloss_dx2
+    Gradient_W = dx1_dw * dx2_dx1 * dloss_dx2  # (batch_size,2) * (1) * (batch_size,1) == > (batch_size,2) * (batch_size,1) -> transposen zodat (2,batch_size)*(batch_size,1) -> Gradient_w =  (2,1)
     Gradient_B = dloss_dx2 * dx2_dB
-    W_new = W - lr * Gradient_W
-    B_new = B - lr * Gradient_B
+    W_new = W - lr * np.sum(Gradient_W)
+    B_new = B - lr * np.sum(Gradient_B)
 
     return W_new,B_new
 
@@ -43,7 +42,7 @@ def backward_pass(W,B,loss,lr=0.1,input,y_true,y_pred):
 
 
 def calc_MSE(y_true,y_pred):
-    return np.sum((y_true-y_pred)**2)/len(y_true)
+    return np.mean((y_true - y_pred)**2)
 
 if __name__ == "__main__":
     mu_normal_h, std_normal_h = 8, 2.5
@@ -60,11 +59,15 @@ if __name__ == "__main__":
     batch_size = 32
     neurons = 1
     W = np.random.randn(x_full_set.shape[1], neurons)
-    B = np.random.randn((neurons,))
-    epochs = 10
-    for i in epochs:
+    B = np.random.randn(neurons,)
+    epochs = 5
+    for j in range(epochs):
         for i in range(0,len(x_full_set),batch_size):
-            forward_pass(x_full_set[i:i+batch_size],y_full_set[i:i+batch_size],1)
+            x_batch = x_full_set[i:i+batch_size]
+            y_batch = y_full_set[i:i+batch_size]
+            y_pred,loss = forward_pass(W,B,x_batch,y_batch,neurons)
+            W,B = backward_pass(W,B,loss,x_batch,y_batch,y_pred)
+            print(f"epoch = {j} Weights = {W} biases = {B} loss = {loss} \n")
 
 
 
