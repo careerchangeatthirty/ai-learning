@@ -1,5 +1,4 @@
 import numpy as np
-import tensorflow as tf
 
 # Normal titan stats height is in range [3,13] mu= 8 std 2.5 speed [4,16] mu = 10, std 3
 # Abnormal titan stats height[16,30] speed [15,30]
@@ -26,14 +25,17 @@ def forward_pass(W,B,input,labels,neurons):
     loss = calc_MSE(labels,x2)
     return x2,loss
 
-def backward_pass(W,B,loss,input,y_true,y_pred,lr=0.1):
+def backward_pass(W,B,loss,input,y_true,y_pred,lr=0.00002):
     dx1_dw = input # shape (batch_size,2)
     dx2_dx1 = 1
     dloss_dx2 = -(2/len(input))*(y_true-y_pred) # shape (batchsize,1)
     dx2_dB = 1 # X1 + B x1 is constant als we naar B afleiden dus word 1
-    Gradient_W = dx1_dw * dx2_dx1 * dloss_dx2  # (batch_size,2) * (1) * (batch_size,1) == > (batch_size,2) * (batch_size,1) -> transposen zodat (2,batch_size)*(batch_size,1) -> Gradient_w =  (2,1)
+    Gradient_W = dx1_dw.T @ dloss_dx2  # (batch_size,2) * (1) * (batch_size,1) == > (batch_size,2) * (batch_size,1) -> transposen zodat (2,batch_size)*(batch_size,1) -> Gradient_w =  (2,1)
     Gradient_B = dloss_dx2 * dx2_dB
-    W_new = W - lr * np.sum(Gradient_W)
+    W_new = W - lr * Gradient_W
+
+    print(W_new.shape)
+    assert W_new.shape == W.shape
     B_new = B - lr * np.sum(Gradient_B)
 
     return W_new,B_new
@@ -59,7 +61,7 @@ if __name__ == "__main__":
     batch_size = 32
     neurons = 1
     W = np.random.randn(x_full_set.shape[1], neurons)
-    B = np.random.randn(neurons,)
+    B = np.random.randn(neurons)
     epochs = 5
     for j in range(epochs):
         for i in range(0,len(x_full_set),batch_size):
