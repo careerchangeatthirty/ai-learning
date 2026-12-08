@@ -46,6 +46,12 @@ def backward_pass(W,B,loss,input,y_true,y_pred,lr=0.00002):
 def calc_MSE(y_true,y_pred):
     return np.mean((y_true - y_pred)**2)
 
+
+def predict(W,B,input):
+    x1 = input @ W
+    x2 = x1 + B
+    return x2
+
 if __name__ == "__main__":
     mu_normal_h, std_normal_h = 8, 2.5
     mu_normal_sp, std_normal_sp = 10, 3
@@ -72,6 +78,8 @@ if __name__ == "__main__":
             print(f"epoch = {j} Weights = {W} biases = {B} loss = {loss} \n")
 
 
+    y_test_pred = predict(W,B,x_full_set[300])
+    print(f"predicted result: {y_test_pred} true result: {y_full_set[300]}")
 
 
 
