@@ -24,18 +24,21 @@ if __name__ == "__main__":
     #print(x.dtype)
     #print(W.dtype)
     #I realize here that I'm not looping and do one massive gradient operation on the full dataset
-    with tf.GradientTape(persistent=True) as tape:
-        y_pred = tf.matmul(x,tf.cast(W,tf.float32))
-        y_pred = tf.add(y_pred,tf.cast(B,tf.float32))
-        loss = tf.reduce_mean(tf.square(y-y_pred))
+    epoch = 10
+    for epoch in range(epoch):
+        with tf.GradientTape(persistent=True) as tape:
+            y_pred = tf.matmul(x,tf.cast(W,tf.float32))
+            y_pred = tf.add(y_pred,tf.cast(B,tf.float32))
+            loss = tf.reduce_mean(tf.square(y-y_pred))
 
-    gradient_W = tape.gradient(loss,W)
-    print(gradient_W)
-    gradient_B = tape.gradient(loss,B)
-    print(gradient_B)
+        gradient_W = tape.gradient(loss,W)
+        print(gradient_W)
+        gradient_B = tape.gradient(loss,B)
+        print(gradient_B)
+        print(f"loss:{loss}")
 
-    W.assign_sub(learning_rate*gradient_W)
-    B.assign_sub(learning_rate*gradient_B)
+        W.assign_sub(learning_rate*gradient_W)
+        B.assign_sub(learning_rate*gradient_B)
 
 
 
