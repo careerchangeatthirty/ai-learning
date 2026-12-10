@@ -2,7 +2,7 @@ from statistics import stdev
 
 import tensorflow as tf
 import numpy as np
-
+import matplotlib.pyplot as plt
 if __name__ == "__main__":
 
     #Create input ddata
@@ -17,15 +17,15 @@ if __name__ == "__main__":
     y = tf.constant(y)
     #opted to not permutate the tensors as this already shown to be understood in radar_numpy
     #initialize wweight matrix and Bias vector for a single neuron thats expected to get 2 input features per sample
-    W = tf.Variable(initial_value=np.zeros(shape=(2,1)))
-    B = tf.Variable(initial_value=np.zeros(shape=(1,)))
+    W = tf.Variable(initial_value=np.zeros(shape=(2,1)),dtype="float32")
+    B = tf.Variable(initial_value=np.zeros(shape=(1,)),dtype="float32")
 
     learning_rate = 0.001
     #print(x.dtype)
     #print(W.dtype)
     #I realize here that I'm not looping and do one massive gradient operation on the full dataset
-    epoch = 10
-    for epoch in range(epoch):
+    epochs = 10
+    for epoch in range(epochs):
         with tf.GradientTape(persistent=True) as tape:
             y_pred = tf.matmul(x,tf.cast(W,tf.float32))
             y_pred = tf.add(y_pred,tf.cast(B,tf.float32))
@@ -39,6 +39,10 @@ if __name__ == "__main__":
 
         W.assign_sub(learning_rate*gradient_W)
         B.assign_sub(learning_rate*gradient_B)
+    print(x.shape)
 
-
+    y = x[:,0]*W[0,:] + x[:,1]*W[1,:]+B[0]
+    plt.scatter(x=x[:,0],y=x[:,1])
+    plt.plot(x,y)
+    plt.show()
 
