@@ -7,7 +7,7 @@ from __future__ import annotations
 import keras
 from keras import layers
 import tensorflow as tf
-
+from keras import ops
 def build_multihead_functional(input_shape=(64, 64, 3), n_classes=3):
     """Build a multi-head Keras Functional API model.
 
@@ -101,17 +101,26 @@ def make_custom_step_model(base_model):
 
 
 class CustomMetric(keras.metrics.Metric):
-    def __init__(self):
-        break
+    def __init__(self, name="running_mean"):
+        super().__init__(name=name)
+        self.total = self.add_weight(name="total", initializer="zeros")
+        self.count = self.add_weight(name="count", initializer="zeros")
 
-    def update_state(self,values,sample_weight=None):
-        return 0
+    def update_state(self, values, sample_weight=None):
+        values = ops.cast(values, self.total.dtype)
+        self.total.assign_add(ops.sum(values))
+        self.count.assign_add(ops.size(values))
+
     def result(self):
-        return 0
+        return ops.divide_no_nan(self.total, self.count)
 
     def reset_state(self):
-        return 0
+        self.total.assign(0.0)
+        self.count.assign(0.0)
 
+
+def make_running_mean_metric(name="running_mean"):
+    return CustomMetric(name=name)
 
 def make_running_mean_metric(name="running_mean"):
     """Return a custom keras.metrics.Metric subclass tracking the running mean of scalar values.
@@ -119,4 +128,6 @@ def make_running_mean_metric(name="running_mean"):
     Must implement: __init__, update_state(self, values, sample_weight=None),
     result(self), and reset_state(self).
     """
-    raise NotImplementedError("Implement make_running_mean_metric subclassing keras.metrics.Metric.")
+    metric = CustomMetric(name=name)
+    return metric
+    #raise NotImplementedError("Implement make_running_mean_metric subclassing keras.metrics.Metric.")
