@@ -6,6 +6,7 @@ All functions raise NotImplementedError until you implement them.
 from __future__ import annotations
 import keras
 from keras import layers
+import tensorflow as tf
 
 def build_multihead_functional(input_shape=(64, 64, 3), n_classes=3):
     """Build a multi-head Keras Functional API model.
@@ -38,6 +39,39 @@ def build_multihead_functional(input_shape=(64, 64, 3), n_classes=3):
     #raise NotImplementedError("Implement build_multihead_functional using keras.Input & Functional API.")
 
 
+class SubclassTrunk(keras.Model):
+    def __init__(self,n_classes,dropout_rate):
+        super().__init__()
+        self.global_pool = layers.GlobalAveragePooling2D()
+        self.dropout = layers.Dropout(dropout_rate)
+        self.forward = layers.Dense(n_classes,activation="softmax")
+    def call(self,inputs,training=False):
+        x = self.global_pool(inputs)
+        x = self.dropout(x,training=training)
+        output = self.forward(x)
+        return output
+
+class CustomStep(keras.Model):
+    def __init__(self,base_model):
+        super().__init__()
+        self.model = base_model
+
+    def train_step(self,data):
+        input,target = data
+        with tf.GradientTape() as tape:
+            prediction = self.model(input,training=True)
+            loss = self.compute_loss(y=target,y_pred=prediction)
+        gradients = tape.gradient(loss,self.model.trainable_variables)
+        self.optimizer.apply(gradients,self.model.trainable_variables)
+
+        for metric in self.metrics:
+            if metric.name =="loss":
+                metric.update_state(loss)
+            else:
+                metric.update_state(target,prediction)
+
+        return self.get_metrics_result()
+
 def make_subclass_trunk(n_classes=3, dropout_rate=0.25):
     """Return an instance of a custom keras.Model subclass.
 
@@ -45,17 +79,6 @@ def make_subclass_trunk(n_classes=3, dropout_rate=0.25):
     making sure `training=training` is forwarded to Dropout.
     Output shape: (B, n_classes) with softmax activation.
     """
-    class SubclassTrunk(keras.Model):
-        def __init__(self,n_classes,dropout_rate):
-            super().__init__()
-            self.dropout = layers.Dropout(dropout_rate)
-            self.forward = layers.Dense(n_classes,activation="softmax")
-        def call(self,inputs,training=False):
-            x = layers.Flatten()(input)
-            x = self.dropout(x,training=training)
-            output = self.forward(x)
-            return output
-
     model = SubclassTrunk(n_classes=n_classes,dropout_rate=dropout_rate)
     return model
     #raise NotImplementedError("Implement make_subclass_trunk with a keras.Model subclass.")
@@ -72,7 +95,22 @@ def make_custom_step_model(base_model):
       - Update metrics via `self.compiled_metrics.update_state(y, y_pred)`
       - Return `{m.name: m.result() for m in self.metrics}`
     """
-    raise NotImplementedError("Implement make_custom_step_model overriding train_step.")
+    custom_model = CustomStep(base_model=base_model)
+    return custom_model
+    #raise NotImplementedError("Implement make_custom_step_model overriding train_step.")
+
+
+class CustomMetric(keras.metrics.Metric):
+    def __init__(self):
+        break
+
+    def update_state(self,values,sample_weight=None):
+        return 0
+    def result(self):
+        return 0
+
+    def reset_state(self):
+        return 0
 
 
 def make_running_mean_metric(name="running_mean"):
